@@ -1,6 +1,6 @@
 # Zdrowie-IT (IT Health v2.0) — instrukcje dla Claude Code
 
-PWA (React 19 + TypeScript + Vite 6 + Tailwind 4) z linii „Zdrowie w IT” marki Wszystkokolwiek.
+PWA (React 19 + TypeScript 7 + Vite 8 + Tailwind 4) z linii „Zdrowie w IT” marki Wszystkokolwiek.
 Publikowana w Google Play jako TWA. Logowanie i synchronizacja: Firebase (Auth + Firestore).
 Szczegóły architektury: `DOKUMENTACJA_TECHNICZNA.md`. Opis funkcji: `OPIS_DZIALANIA_APLIKACJI.md`.
 Kontekst nadrzędny środowiska: `D:\Claude_Env\CLAUDE.md`.

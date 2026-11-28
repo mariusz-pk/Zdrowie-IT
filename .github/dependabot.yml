@@ -1,0 +1,32 @@
+# Dependabot — automatyczne PR z aktualizacjami zależności.
+# Wymaga włączenia w Settings → Code security: "Dependabot alerts" i "Dependabot security updates"
+# (poprawki bezpieczeństwa przychodzą od razu, niezależnie od harmonogramu poniżej).
+# PR-y od Dependabota przechodzą przez to samo CI co zwykłe — scalaj tylko z zielonym checkiem.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Warsaw"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+    groups:
+      # Wszystkie podbicia minor/patch w jednym cotygodniowym PR. Wersje główne przychodzą osobno.
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      timezone: "Europe/Warsaw"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns: ["*"]

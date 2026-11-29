@@ -1,0 +1,35 @@
+name: CI
+
+# Vercel uruchamia tylko `vite build`, który NIE sprawdza typów, a dotychczasowe CI
+# (weryfikacja-obrazow.yml) sprawdza tylko sygnatury obrazów. Ten workflow uruchamia
+# `npm run lint` (tsc --noEmit, TypeScript 7, strict) — m.in. na PR-ach Dependabota
+# z wersjami głównymi, zanim trafią na produkcję. Wzór: budget-pwa/.github/workflows/ci.yml.
+# Check `sygnatury` zostaje w osobnym workflow (jest wymagany przez ochronę gałęzi main).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 24 — tak jak w projekcie na Vercelu (Vite 8 wymaga >= 20.19).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typy (npm run lint = tsc --noEmit)
+        run: npm run lint
+
+      - name: Konfiguracja Firebase (npm run rules:check)
+        run: npm run rules:check
+
+      - name: Build (vite build + Service Worker)
+        run: npm run build

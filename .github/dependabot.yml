@@ -29,6 +29,10 @@ updates:
       - dependency-name: "vite-plugin-pwa"
         # v2 to osobny krok z testem trybu offline i aktualizacji Service Workera w zainstalowanej TWA.
         update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        # Typy trzymamy przy wersji Node, na której działa build (Vercel: 24.x). Nowsza wersja główna
+        # podpowiadałaby API, których runtime nie ma. Podbijaj ręcznie razem z wersją Node (2026-11-29).
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

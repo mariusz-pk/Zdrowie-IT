@@ -19,6 +19,16 @@ updates:
       # Wszystkie podbicia minor/patch w jednym cotygodniowym PR. Wersje główne przychodzą osobno.
       npm-minor-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # Świadomie wstrzymane wersje główne (decyzja przy migracji na Vite 8, 2026-11-28).
+      # Usuń wpis, gdy warunek w komentarzu przestanie obowiązywać.
+      - dependency-name: "@vitejs/plugin-react"
+        # v6 nie instaluje się bez --legacy-peer-deps: jej łańcuch Babel 8 koliduje
+        # z Babel 7 z workbox-build (przez vite-plugin-pwa). Wróć, gdy workbox przejdzie na Babel 8.
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vite-plugin-pwa"
+        # v2 to osobny krok z testem trybu offline i aktualizacji Service Workera w zainstalowanej TWA.
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

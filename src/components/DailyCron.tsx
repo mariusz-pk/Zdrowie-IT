@@ -127,12 +127,12 @@ export function DailyCron() {
           Wybierz dzień sprintu:
           {user ? (
             isSyncing ? (
-              <Cloud className="w-3 h-3 text-cyan-400 animate-pulse" title="Synchronizowanie..." />
+              <span title="Synchronizowanie..."><Cloud className="w-3 h-3 text-cyan-400 animate-pulse" /></span>
             ) : (
-              <Cloud className="w-3 h-3 text-cyan-500" title="Zsynchronizowano z chmurą" />
+              <span title="Zsynchronizowano z chmurą"><Cloud className="w-3 h-3 text-cyan-500" /></span>
             )
           ) : (
-            <CloudOff className="w-3 h-3 text-slate-500" title="Tryb lokalny (Offline)" />
+            <span title="Tryb lokalny (Offline)"><CloudOff className="w-3 h-3 text-slate-500" /></span>
           )}
         </label>
         <select 

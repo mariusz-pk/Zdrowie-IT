@@ -14,6 +14,12 @@ export default defineConfig(() => {
         injectRegister: 'inline',
         includeAssets: ['/icon-192.png', '/icon-512.png'],
         workbox: {
+          // Nowa wersja Service Workera przejmuje kontrolę od razu po instalacji.
+          // Bez tego (przy injectRegister: 'inline') czekała na zamknięcie WSZYSTKICH
+          // kart/okien aplikacji — w TWA użytkownicy długo zostawali na starej wersji.
+          // Tak samo działa App_Office_Health (registerSW + autoUpdate).
+          skipWaiting: true,
+          clientsClaim: true,
           maximumFileSizeToCacheInBytes: 10485760,
           importScripts: ['sw-custom.js'],
           globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],

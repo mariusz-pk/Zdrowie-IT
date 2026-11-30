@@ -93,6 +93,28 @@ export function ActivationGate({ onActivated }: { onActivated: () => void }) {
 
         <MedicalDisclaimer />
 
+        {/* Linki prawne muszą być dostępne bez kodu dostępu: nowy użytkownik
+            i recenzent sklepu widzą tylko ten ekran (wymóg Google Play). */}
+        <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500">
+          <a
+            href="/prywatnosc.html"
+            target="_blank"
+            rel="noopener"
+            className="hover:text-slate-300 underline"
+          >
+            Polityka prywatności
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="/usuniecie-konta.html"
+            target="_blank"
+            rel="noopener"
+            className="hover:text-slate-300 underline"
+          >
+            Usunięcie konta
+          </a>
+        </div>
+
         <p className="text-[10px] text-slate-600 tracking-wider uppercase text-center">
           by WszystkokolwiekWFormie
         </p>

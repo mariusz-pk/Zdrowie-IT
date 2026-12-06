@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'motion/react';
 import { HeartPulse, AlertTriangle, ShieldCheck, History, Activity, AlertCircle } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { MedicalDisclaimer } from './MedicalDisclaimer';
+import { BanerBrakuZgody } from './ZgodaDaneZdrowia';
+import { useZgoda } from '../hooks/useZgoda';
+import { maZgode } from '../lib/zgoda';
 
 interface TelemetryLog {
   id: string;
@@ -32,6 +35,8 @@ export function IncidentResponse() {
   const [spo2, setSpo2] = useState('');
   const [selectedSymptoms, setSelectedSymptoms] = useState<string[]>([]);
   const [lastScanResult, setLastScanResult] = useState<TelemetryLog | null>(null);
+  // Tętno, saturacja i objawy to dane o zdrowiu — bez zgody (art. 9 RODO) formularz jest wyłączony.
+  const { maZgode: zgodaUdzielona } = useZgoda();
 
   const toggleSymptom = (symptom: string) => {
     setSelectedSymptoms(prev => 
@@ -40,6 +45,7 @@ export function IncidentResponse() {
   };
 
   const handleScan = () => {
+    if (!maZgode()) return;
     const rhrValue = parseInt(rhr, 10);
     const spo2Value = parseInt(spo2, 10);
     if (isNaN(rhrValue) || rhrValue <= 0 || isNaN(spo2Value) || spo2Value <= 0) return;
@@ -78,12 +84,15 @@ export function IncidentResponse() {
 
         <MedicalDisclaimer />
 
+        {!zgodaUdzielona && <BanerBrakuZgody />}
+
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col justify-end gap-2">
               <label className="text-sm font-medium text-slate-300 block">Poranne Tętno Spoczynkowe (RHR):</label>
               <input 
                 type="number" 
+                disabled={!zgodaUdzielona}
                 value={rhr}
                 onChange={(e) => { setRhr(e.target.value); setLastScanResult(null); }}
                 placeholder="bpm (np. 65)"
@@ -96,6 +105,7 @@ export function IncidentResponse() {
               <label className="text-sm font-medium text-slate-300 block">Saturacja krwi (SpO2):</label>
               <input 
                 type="number" 
+                disabled={!zgodaUdzielona}
                 value={spo2}
                 onChange={(e) => { setSpo2(e.target.value); setLastScanResult(null); }}
                 placeholder="% (np. 98)"
@@ -113,6 +123,7 @@ export function IncidentResponse() {
               <button
                 key={sym}
                 onClick={() => toggleSymptom(sym)}
+                disabled={!zgodaUdzielona}
                 className={`py-2 px-3 text-xs sm:text-sm rounded-lg transition-all border ${selectedSymptoms.includes(sym) ? 'bg-cyan-900/40 border-cyan-400 text-cyan-100 shadow-[0_0_10px_rgba(34,211,238,0.2)]' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'}`}
               >
                 {sym}
@@ -147,7 +158,7 @@ export function IncidentResponse() {
 
         <button 
           onClick={handleScan}
-          disabled={!rhr || !spo2}
+          disabled={!zgodaUdzielona || !rhr || !spo2}
           className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:hover:bg-cyan-600 text-slate-950 font-bold rounded-lg transition-colors shadow-[0_0_15px_rgba(6,182,212,0.3)] active:scale-95 text-sm uppercase tracking-wider mt-4"
         >
           Zapisz log

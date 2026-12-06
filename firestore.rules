@@ -45,10 +45,17 @@ service cloud.firestore {
 
       // Zapis dodatkowo waliduje kształt dokumentu — bez tego warunku funkcja
       // isValidCronDay pozostawała martwa i do bazy trafiały dowolne pola.
-      allow write: if isSignedIn()
+      allow create, update: if isSignedIn()
         && request.auth.uid == userId
         && isValidId(date)
         && isValidCronDay(incoming());
+
+      // Usunięcie własnych wpisów — wycofanie zgody na dane o zdrowiu (art. 9 RODO)
+      // z opcją „usuń moje wpisy”. Przy delete request.resource jest null, więc
+      // warunek z isValidCronDay musiał zostać tylko przy create/update.
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(date);
     }
   }
 }

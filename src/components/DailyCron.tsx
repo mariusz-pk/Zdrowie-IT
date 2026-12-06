@@ -3,6 +3,9 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useCloudSync, DailyCronState, DEFAULT_STATE, checksPoints } from '../hooks/useCloudSync';
 import { Droplets, Pill, Coffee, Activity, Battery, Zap, Moon, Cloud, MonitorOff, BedDouble, CloudOff, Save, Check } from 'lucide-react';
 import { HydrationLogger } from './RuntimeElixirs';
+import { BanerBrakuZgody } from './ZgodaDaneZdrowia';
+import { useZgoda } from '../hooks/useZgoda';
+import { maZgode } from '../lib/zgoda';
 
 const getLocalDateString = () => {
   const d = new Date();
@@ -14,14 +17,17 @@ const getLocalDateString = () => {
 
 export function DailyCron() {
   const [history, setHistory] = useLocalStorage<Record<string, DailyCronState>>('v2_dailyCronHistory_v2', {});
-  const { user, isSyncing, syncUpdate } = useCloudSync(history, setHistory);
+  const { maZgode: zgodaUdzielona } = useZgoda();
+  const { user, isSyncing, syncUpdate } = useCloudSync(history, setHistory, zgodaUdzielona);
 
   const today = getLocalDateString();
   const [selectedDate, setSelectedDate] = useState<string>(today);
 
   // Starsze dni nie mają nowych pól — uzupełniamy je wartościami domyślnymi.
   const state = { ...DEFAULT_STATE, ...history[selectedDate] };
-  const isReadOnly = selectedDate !== today;
+  const isArchive = selectedDate !== today;
+  // Bez zgody na dane o zdrowiu (art. 9 RODO) moduł jest tylko do odczytu.
+  const isReadOnly = isArchive || !zgodaUdzielona;
 
   const [score, setScore] = useState(0);
   const [showSavedMsg, setShowSavedMsg] = useState(false);
@@ -79,7 +85,7 @@ export function DailyCron() {
   }, [state]);
 
   const updateState = (updates: Partial<DailyCronState>) => {
-    if (isReadOnly) return;
+    if (isReadOnly || !maZgode()) return;
     
     const newState = {
       ...DEFAULT_STATE,
@@ -125,7 +131,7 @@ export function DailyCron() {
       <div className="flex justify-between items-center cyber-panel p-3">
         <label className="text-xs text-slate-400 uppercase tracking-widest font-mono flex items-center gap-2">
           Wybierz dzień sprintu:
-          {user ? (
+          {user && zgodaUdzielona ? (
             isSyncing ? (
               <span title="Synchronizowanie..."><Cloud className="w-3 h-3 text-cyan-400 animate-pulse" /></span>
             ) : (
@@ -148,7 +154,9 @@ export function DailyCron() {
         </select>
       </div>
 
-      {isReadOnly && (
+      {!zgodaUdzielona && <BanerBrakuZgody />}
+
+      {isArchive && (
         <div className="text-xs text-cyan-400 bg-cyan-950/30 p-2 rounded text-center border border-cyan-900/50 uppercase tracking-widest font-mono select-none">
           Tryb tylko do odczytu (Dzień Archiwalny)
         </div>

@@ -8,6 +8,9 @@ import { IncidentResponse } from './components/IncidentResponse';
 import { Analytics } from './components/Analytics';
 import { Integrations } from './components/Integrations';
 import { ActivationGate } from './components/ActivationGate';
+import { EkranZgody } from './components/ZgodaDaneZdrowia';
+import { useZgoda } from './hooks/useZgoda';
+import { nasluchujOtwarciaEkranu } from './lib/zgoda';
 import { CHECK_KEYS, countChecks } from './hooks/useCloudSync';
 import { useAccess } from './hooks/useAccess';
 
@@ -19,6 +22,10 @@ export default function App() {
   const [monitPendingCount, setMonitPendingCount] = useState<number>(0);
   const [showSplash, setShowSplash] = useState(true);
   const { wymagaAktywacji, odswiez } = useAccess();
+  const { wymagaDecyzji: wymagaZgody } = useZgoda();
+  const [ekranZgodyOtwarty, setEkranZgodyOtwarty] = useState(false);
+
+  useEffect(() => nasluchujOtwarciaEkranu(() => setEkranZgodyOtwarty(true)), []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -163,6 +170,12 @@ export default function App() {
 
   if (wymagaAktywacji) {
     return <ActivationGate onActivated={odswiez} />;
+  }
+
+  // Zgoda na dane o zdrowiu (art. 9 RODO): przed pierwszym wpisem, także dla obecnych
+  // użytkowników po aktualizacji i dla wszystkich po zmianie wersji treści zgody.
+  if (wymagaZgody || ekranZgodyOtwarty) {
+    return <EkranZgody wymuszony={wymagaZgody} onZamknij={() => setEkranZgodyOtwarty(false)} />;
   }
 
   return (

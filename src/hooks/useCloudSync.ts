@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { collection, query, onSnapshot, setDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../lib/auth';
+import { maZgode } from '../lib/zgoda';
 
 // Zapamiętane ostatnio zsynchronizowane konto — pozwala wykryć zmianę użytkownika
 // i nie pokazać / nie przejąć danych poprzedniego konta na tym samym urządzeniu.
@@ -65,7 +66,9 @@ export const countChecks = (state: Partial<DailyCronState> | undefined) =>
 export const checksPoints = (state: Partial<DailyCronState> | undefined) =>
   (countChecks(state) / CHECK_KEYS.length) * 50;
 
-export function useCloudSync(localHistory: Record<string, DailyCronState>, setLocalHistory: (val: any) => void) {
+// `zgoda` — zgoda na dane o zdrowiu (art. 9 RODO). Bez niej nie subskrybujemy chmury i nic do niej
+// nie wysyłamy, także po zalogowaniu: samo logowanie kontem Google nie jest zgodą.
+export function useCloudSync(localHistory: Record<string, DailyCronState>, setLocalHistory: (val: any) => void, zgoda: boolean) {
   const [user, setUser] = useState<User | null>(null);
   const [isSyncing, setIsSyncing] = useState(true);
   const wasAuthedRef = useRef(false);
@@ -94,6 +97,10 @@ export function useCloudSync(localHistory: Record<string, DailyCronState>, setLo
 
   useEffect(() => {
     if (!user) return;
+    if (!zgoda) {
+      setIsSyncing(false);
+      return;
+    }
 
     setIsSyncing(true);
 
@@ -164,7 +171,7 @@ export function useCloudSync(localHistory: Record<string, DailyCronState>, setLo
 
     return () => unsub();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
+  }, [user, zgoda]);
 
   const updateCloudDay = async (uid: string, date: string, data: DailyCronState) => {
     try {
@@ -179,7 +186,7 @@ export function useCloudSync(localHistory: Record<string, DailyCronState>, setLo
   };
 
   const syncUpdate = (date: string, state: DailyCronState) => {
-    if (user) {
+    if (user && zgoda && maZgode()) {
       updateCloudDay(user.uid, date, state);
     }
   };

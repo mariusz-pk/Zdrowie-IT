@@ -11,6 +11,7 @@ import { ActivationGate } from './components/ActivationGate';
 import { EkranZgody } from './components/ZgodaDaneZdrowia';
 import { useZgoda } from './hooks/useZgoda';
 import { maZgode, nasluchujOtwarciaEkranu } from './lib/zgoda';
+import { uruchomSynchronizacjeZgody } from './lib/zgodaChmura';
 import { CHECK_KEYS, countChecks } from './hooks/useCloudSync';
 import { useAccess } from './hooks/useAccess';
 
@@ -26,6 +27,9 @@ export default function App() {
   const [ekranZgodyOtwarty, setEkranZgodyOtwarty] = useState(false);
 
   useEffect(() => nasluchujOtwarciaEkranu(() => setEkranZgodyOtwarty(true)), []);
+  // Decyzja o zgodzie trafia na konto w Firestore, a po odmowie / wycofaniu kopia danych
+  // o zdrowiu w chmurze jest kasowana — przy starcie, logowaniu i każdej zmianie decyzji.
+  useEffect(() => uruchomSynchronizacjeZgody(), []);
 
   useEffect(() => {
     const timer = setTimeout(() => {

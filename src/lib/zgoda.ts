@@ -7,17 +7,22 @@
  *
  * WERSJA_ZGODY: zmiana wartości = każdy użytkownik zobaczy ekran zgody ponownie
  * (także ci, którzy już się zgodzili). Podbij ją, gdy zmienia się treść zgody.
- * Treść 0.1 jest ROBOCZA — ostateczne brzmienie przyjdzie od prawnika.
+ * Treść 1.0 czeka na akceptację prawnika (dopisek do polityki v0.2, sekcja D).
  *
- * Zapis decyzji leży tylko na urządzeniu (localStorage). Do udowodnienia zgody na dane
- * w chmurze (art. 7 ust. 1 RODO) potrzebny będzie też zapis w Firestore — osobna zmiana
- * razem z wdrożeniem reguł.
+ * Decyzja leży na urządzeniu (localStorage), a dla zalogowanych także w Firestore
+ * (`users/{uid}/consents`, rozliczalność z art. 7 ust. 1) — patrz src/lib/zgodaChmura.ts.
+ * Odmowa i wycofanie zawsze usuwają kopię danych o zdrowiu z chmury; gdy nikt nie jest
+ * zalogowany, flaga czeka do najbliższego logowania.
  */
 
-export const WERSJA_ZGODY = '0.1-robocza';
+export const WERSJA_ZGODY = '1.0';
 
 const KLUCZ_ZGODY = 'v2_zgoda_dane_zdrowia';
 const KLUCZ_HISTORII = 'v2_zgoda_dane_zdrowia_historia';
+/** Flaga „skasuj kopię danych o zdrowiu w chmurze” — ustawiana przy odmowie / wycofaniu. */
+const KLUCZ_CHMURA_DO_USUNIECIA = 'v2_zgoda_chmura_do_usuniecia';
+/** `uid|data decyzji` ostatniej decyzji zapisanej w Firestore — żeby nie zapisywać jej dwa razy. */
+const KLUCZ_ZAPISU_W_CHMURZE = 'v2_zgoda_zapis_w_chmurze';
 const ZDARZENIE_ZMIANY = 'zgoda-dane-zdrowia-zmiana';
 const ZDARZENIE_OTWORZ = 'zgoda-dane-zdrowia-otworz';
 
@@ -71,10 +76,46 @@ export function zapiszDecyzje(status: StatusZgody, wpisy?: ZapisZgody['wpisy']) 
     const historia: ZapisZgody[] = JSON.parse(localStorage.getItem(KLUCZ_HISTORII) || '[]');
     historia.push(zapis);
     localStorage.setItem(KLUCZ_HISTORII, JSON.stringify(historia.slice(-50)));
+    // Odmowa / wycofanie = kopia w chmurze do usunięcia (także przy „zostaw na urządzeniu”).
+    // Nowa zgoda przed usunięciem znosi flagę: obowiązuje ostatnia decyzja.
+    if (status === 'udzielona') localStorage.removeItem(KLUCZ_CHMURA_DO_USUNIECIA);
+    else localStorage.setItem(KLUCZ_CHMURA_DO_USUNIECIA, '1');
   } catch {
     // tryb prywatny bez localStorage — decyzja obowiązuje do zamknięcia karty
   }
   window.dispatchEvent(new Event(ZDARZENIE_ZMIANY));
+}
+
+export function chmuraDoUsuniecia(): boolean {
+  try {
+    return localStorage.getItem(KLUCZ_CHMURA_DO_USUNIECIA) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function oznaczChmureUsunieta() {
+  try {
+    localStorage.removeItem(KLUCZ_CHMURA_DO_USUNIECIA);
+  } catch {
+    // brak dostępu do localStorage
+  }
+}
+
+export function decyzjaZapisanaWChmurze(uid: string, z: ZapisZgody): boolean {
+  try {
+    return localStorage.getItem(KLUCZ_ZAPISU_W_CHMURZE) === `${uid}|${z.data}`;
+  } catch {
+    return false;
+  }
+}
+
+export function oznaczDecyzjeZapisanaWChmurze(uid: string, z: ZapisZgody) {
+  try {
+    localStorage.setItem(KLUCZ_ZAPISU_W_CHMURZE, `${uid}|${z.data}`);
+  } catch {
+    // brak dostępu do localStorage
+  }
 }
 
 /** Czy na urządzeniu leżą jakiekolwiek wpisy o zdrowiu (np. sprzed wprowadzenia zgody). */

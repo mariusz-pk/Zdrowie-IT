@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { HeartPulse, AlertTriangle, ShieldCheck, History, Activity, AlertCircle } from 'lucide-react';
+import { HeartPulse, History, Activity, Info } from 'lucide-react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { MedicalDisclaimer } from './MedicalDisclaimer';
 import { BanerBrakuZgody } from './ZgodaDaneZdrowia';
@@ -14,6 +14,10 @@ interface TelemetryLog {
   spo2: number;
   symptoms: string[];
 }
+
+// Po każdym wpisie ten sam komunikat, bez względu na wartości — aplikacja nie ocenia stanu zdrowia.
+const KOMUNIKAT_PO_WPISIE =
+  'Wpis zapisany. Aplikacja służy wyłącznie do prowadzenia własnego dziennika i nie ocenia stanu zdrowia. Jeśli wyniki budzą Twój niepokój lub źle się czujesz, skonsultuj się z lekarzem.';
 
 const SYMPTOMS_LIST = [
   'Mgła mózgowa',
@@ -64,10 +68,6 @@ export function IncidentResponse() {
     setSpo2('');
   };
 
-  const isHighRhr = lastScanResult && lastScanResult.rhr > 80;
-  const isOptimalRhr = lastScanResult && lastScanResult.rhr >= 40 && lastScanResult.rhr <= 80;
-  const isLowSpo2 = lastScanResult && lastScanResult.spo2 < 95;
-
   return (
     <div className="space-y-6 pb-8 animate-in fade-in duration-300">
       
@@ -77,8 +77,8 @@ export function IncidentResponse() {
             <HeartPulse className="w-6 h-6 text-cyan-400" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-cyan-50">Diagnostic Tool</h2>
-            <p className="text-xs text-slate-400 font-mono">Resting Heart Rate & SpO2 Check</p>
+            <h2 className="text-lg font-bold text-cyan-50">Dziennik pomiarów</h2>
+            <p className="text-xs text-slate-400 font-mono">Resting Heart Rate & SpO2 Log</p>
           </div>
         </div>
 
@@ -165,55 +165,20 @@ export function IncidentResponse() {
         </button>
 
         <AnimatePresence mode="wait">
-          {(!lastScanResult || (!isHighRhr && !isOptimalRhr && !isLowSpo2)) ? null : (
-            <motion.div 
+          {lastScanResult && (
+            <motion.div
               initial={{ opacity: 0, y: 10, height: 0 }}
               animate={{ opacity: 1, y: 0, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="space-y-3 overflow-hidden mt-4"
+              className="overflow-hidden mt-4"
             >
-              {isLowSpo2 && (
-                <div className="border-l-4 border-amber-500 bg-amber-500/10 p-5 rounded-r-lg shadow-lg">
-                  <div className="flex items-start gap-4">
-                    <AlertCircle className="w-8 h-8 text-amber-500 shrink-0 animate-pulse" />
-                    <div className="space-y-2">
-                      <h3 className="text-amber-400 font-bold uppercase tracking-widest text-sm flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-                        Ostrzeżenie Systemu
-                      </h3>
-                      <p className="text-amber-200/90 font-mono text-sm leading-relaxed">
-                        [ ALERT: Wykryto niską wydajność wentylacji (SpO2 &lt; 95%). Otwórz okno i wdróż protokół głębokiego oddechu. ]
-                      </p>
-                    </div>
-                  </div>
+              {/* Jeden neutralny komunikat bez względu na wartości: aplikacja nie ocenia pomiarów (granica MDR). */}
+              <div role="status" className="border-l-4 border-cyan-600 bg-slate-900/60 p-4 rounded-r-lg">
+                <div className="flex items-start gap-3">
+                  <Info className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
+                  <p className="text-slate-200 text-sm leading-relaxed">{KOMUNIKAT_PO_WPISIE}</p>
                 </div>
-              )}
-              
-              {isHighRhr && (
-                <div className="border-l-4 border-rose-500 bg-rose-500/10 p-5 rounded-r-lg shadow-lg">
-                  <div className="flex items-start gap-4">
-                    <AlertTriangle className="w-8 h-8 text-rose-500 shrink-0 animate-pulse" />
-                    <div className="space-y-2">
-                      <h3 className="text-rose-400 font-bold uppercase tracking-widest text-sm flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-                        Alert Systemu
-                      </h3>
-                      <p className="text-rose-200/90 font-mono text-sm leading-relaxed">
-                        [ ALERT: Przeciążenie układu współczulnego. Uruchom natychmiast skrypt oddechowy 4-7-8! ]
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {isOptimalRhr && !isLowSpo2 && (
-                <div className="border-l-4 border-emerald-500 bg-emerald-500/10 p-4 rounded-r-lg">
-                  <div className="flex items-center gap-3">
-                    <ShieldCheck className="w-6 h-6 text-emerald-500 shrink-0" />
-                    <p className="text-emerald-400 text-sm font-mono">[ SYSTEM OK: RHR & SpO2 w normie. Gotowość operacyjna 100%. ]</p>
-                  </div>
-                </div>
-              )}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -232,10 +197,6 @@ export function IncidentResponse() {
           <div className="space-y-3 max-h-80 overflow-y-auto pr-2">
             <AnimatePresence>
               {logs.map((log) => {
-                const highRhr = log.rhr > 80;
-                const lowSpo2 = log.spo2 < 95;
-                const hasIssues = highRhr || lowSpo2;
-                
                 return (
                   <motion.div 
                     key={log.id}
@@ -247,22 +208,9 @@ export function IncidentResponse() {
                       <div>
                         <span className="text-[10px] text-slate-500 font-mono">{log.datetime}</span>
                         <div className="flex items-center gap-4 mt-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-sm font-bold ${highRhr ? 'text-rose-400' : 'text-emerald-400'}`}>{log.rhr} bpm</span>
-                            {highRhr && <AlertTriangle className="w-3 h-3 text-rose-500" />}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-sm font-bold ${lowSpo2 ? 'text-amber-400' : 'text-emerald-400'}`}>{log.spo2}% SpO2</span>
-                            {lowSpo2 && <AlertCircle className="w-3 h-3 text-amber-500" />}
-                          </div>
+                          <span className="text-sm font-bold text-slate-200">{log.rhr} bpm</span>
+                          <span className="text-sm font-bold text-slate-200">{log.spo2}% SpO2</span>
                         </div>
-                      </div>
-                      <div className="text-[10px] uppercase tracking-wider shrink-0">
-                        {hasIssues ? (
-                          <span className="text-rose-500/80 bg-rose-500/10 px-2 py-1 rounded">Przeciążenie</span>
-                        ) : (
-                          <span className="text-emerald-500/80 bg-emerald-500/10 px-2 py-1 rounded">Norma</span>
-                        )}
                       </div>
                     </div>
                     {log.symptoms && log.symptoms.length > 0 && (

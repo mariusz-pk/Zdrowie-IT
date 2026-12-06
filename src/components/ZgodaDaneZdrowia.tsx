@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { ShieldCheck, Lock } from 'lucide-react';
 import {
-  WERSJA_ZGODY, StatusZgody, maZapisaneDaneZdrowia, otworzEkranZgody,
+  WERSJA_ZGODY, StatusZgody, chmuraDoUsuniecia, maZapisaneDaneZdrowia, otworzEkranZgody,
   usunLokalneDaneZdrowia, zapiszDecyzje,
 } from '../lib/zgoda';
-import { usunDaneZdrowiaZChmury } from '../lib/zgodaChmura';
+import { synchronizujZgode, usunDaneZdrowiaZChmury } from '../lib/zgodaChmura';
+import { auth } from '../lib/auth';
 import { useZgoda } from '../hooks/useZgoda';
 
 /*
  * Zgoda na dane o zdrowiu (art. 9 ust. 2 lit. a RODO) — ekran, wybór co zrobić z wpisami
  * przy odmowie / wycofaniu, baner „zapis wyłączony” i sekcja w ustawieniach.
  *
- * TREŚĆ ROBOCZA (wersja 0.1-robocza) — ostateczne brzmienie przyjdzie od prawnika.
+ * Treść 1.0 wg dopisku do polityki prywatności v0.2 (sekcja D) — czeka na akceptację prawnika.
  * Po zmianie treści podbij WERSJA_ZGODY w src/lib/zgoda.ts.
+ * Kopia danych o zdrowiu w chmurze znika przy odmowie i wycofaniu zawsze (src/lib/zgodaChmura.ts);
+ * wybór „usuń / zostaw” dotyczy tylko wpisów na tym urządzeniu.
  */
 
 const przycisk =
@@ -28,35 +31,37 @@ const formatujDate = (iso: string) => {
   }
 };
 
-/** Pyta, co zrobić z wpisami zapisanymi wcześniej, i zapisuje decyzję (odmowa / wycofanie). */
+/**
+ * Pyta, co zrobić z wpisami na tym urządzeniu, i zapisuje decyzję (odmowa / wycofanie).
+ * Kopię w chmurze usuwa synchronizacja zgody niezależnie od wyboru.
+ */
 export function WyborWpisow({
   status, onAnuluj,
 }: { status: Extract<StatusZgody, 'odmowa' | 'wycofana'>; onAnuluj?: () => void }) {
   const [trwa, setTrwa] = useState(false);
   const [bladChmury, setBladChmury] = useState(false);
 
-  const usun = async () => {
+  const zakoncz = async (wpisy: 'usuniete' | 'zachowane') => {
     setTrwa(true);
-    const wynik = await usunDaneZdrowiaZChmury();
-    usunLokalneDaneZdrowia();
-    zapiszDecyzje(status, 'usuniete');
-    if (wynik === 'blad') {
+    if (wpisy === 'usuniete') usunLokalneDaneZdrowia();
+    zapiszDecyzje(status, wpisy);
+    await synchronizujZgode();
+    // Flaga zostaje, gdy zalogowany użytkownik nie zdołał usunąć kopii (np. brak sieci).
+    if (auth.currentUser && chmuraDoUsuniecia()) {
       setBladChmury(true);
       setTrwa(false);
       return;
     }
-    // Komponenty trzymają wpisy w pamięci — przeładowanie pokazuje stan po usunięciu.
+    // Komponenty trzymają wpisy w pamięci — przeładowanie pokazuje stan po decyzji.
     window.location.reload();
   };
-
-  const zostaw = () => zapiszDecyzje(status, 'zachowane');
 
   if (bladChmury) {
     return (
       <div className="space-y-3" role="alert">
         <p className="text-sm text-amber-300">
-          Wpisy na tym urządzeniu usunęliśmy, ale kopii w chmurze nie udało się usunąć.
-          Napisz na <a className="underline" href="mailto:biuro@wszystkokolwiek.pl">biuro@wszystkokolwiek.pl</a> albo
+          Decyzję zapisaliśmy, ale kopii wpisów w chmurze nie udało się teraz usunąć. Spróbujemy
+          ponownie przy następnym uruchomieniu aplikacji. Jeśli to się powtarza, napisz na <a className="underline" href="mailto:biuro@wszystkokolwiek.pl">biuro@wszystkokolwiek.pl</a> albo
           skorzystaj ze strony <a className="underline" href="/usuniecie-konta.html" target="_blank" rel="noopener">Usunięcie konta</a> —
           usuniemy ją ręcznie.
         </p>
@@ -68,15 +73,13 @@ export function WyborWpisow({
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-300">
-        Masz zapisane wpisy o zdrowiu. Co z nimi zrobić?
+        Masz zapisane wpisy o zdrowiu. Kopię w chmurze (jeśli korzystasz z logowania Google) usuniemy
+        automatycznie. Co zrobić z wpisami na tym urządzeniu?
       </p>
-      <button className={przycisk} onClick={usun} disabled={trwa}>
-        {trwa ? 'Usuwam…' : 'Usuń moje wpisy'}
-        <span className="block text-[11px] font-normal text-slate-400">
-          z tego urządzenia, a jeśli jesteś zalogowany — także kopię w chmurze
-        </span>
+      <button className={przycisk} onClick={() => zakoncz('usuniete')} disabled={trwa}>
+        {trwa ? 'Chwila…' : 'Usuń je z tego urządzenia'}
       </button>
-      <button className={przycisk} onClick={zostaw} disabled={trwa}>
+      <button className={przycisk} onClick={() => zakoncz('zachowane')} disabled={trwa}>
         Zostaw je na tym urządzeniu
         <span className="block text-[11px] font-normal text-slate-400">
           tylko do wglądu; nowych wpisów nie zapiszemy ani nie wyślemy do chmury
@@ -139,41 +142,45 @@ export function EkranZgody({ wymuszony, onZamknij }: { wymuszony: boolean; onZam
             <div className="cyber-panel p-4 space-y-3 text-sm text-slate-300 leading-relaxed">
               <p>
                 Część wpisów w aplikacji to <strong className="text-slate-100">dane dotyczące zdrowia</strong> w
-                rozumieniu RODO:
+                rozumieniu art. 9 RODO:
               </p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>nawyki z listy CRON, poziom energii i jakość snu (1–10), kroki, nawodnienie,</li>
-                <li>tętno spoczynkowe, saturacja i objawy z modułu INCIDENT.</li>
+                <li>tętno spoczynkowe, saturacja (SpO2) i objawy z modułu INCIDENT.</li>
               </ul>
               <p>
-                <strong className="text-slate-100">Gdzie trafiają.</strong> Na to urządzenie. Jeśli zalogujesz się
-                kontem Google, kopia listy CRON (nawyki, energia, sen, kroki, nawodnienie) trafia na Twoje konto
-                w chmurze Google Firebase. Tętno, saturacja i objawy nie opuszczają urządzenia.
+                <strong className="text-slate-100">Gdzie trafiają.</strong> Domyślnie wyłącznie na to urządzenie
+                (nie mamy do nich dostępu). Jeśli zalogujesz się kontem Google, kopia listy CRON (nawyki, energia,
+                sen, kroki, nawodnienie) jest zapisywana na Twoim koncie w chmurze Google Firebase (dane mogą być
+                przekazywane do USA na zasadach z Polityki Prywatności). Tętno, saturacja i objawy nigdy nie
+                opuszczają urządzenia.
               </p>
               <p>
-                <strong className="text-slate-100">Kto je widzi.</strong> Tylko Ty. Jeśli kod dostępu dostałeś od
+                <strong className="text-slate-100">Kto je widzi.</strong> Tylko Ty. Jeśli kod dostępu otrzymałeś od
                 pracodawcy, pracodawca nie ma dostępu do Twoich wpisów — ani pojedynczych, ani zbiorczych.
               </p>
               <p>
-                <strong className="text-slate-100">Zgoda jest dobrowolna.</strong> Bez niej aplikacja działa dalej:
-                treści i poradniki są dostępne, ale wpisy o zdrowiu nie będą zapisywane.
-                Zgodę wycofasz w każdej chwili w zakładce Cloud &amp; Alerts — wtedy usuniesz wpisy albo zostawisz
-                je do wglądu. Wycofanie nie zmienia tego, co było zgodne z prawem przed wycofaniem.
+                <strong className="text-slate-100">Dobrowolność i wycofanie.</strong> Zgoda jest dobrowolna. Bez niej
+                treści i poradniki działają dalej, ale wpisy o zdrowiu nie będą zapisywane. Zgodę wycofasz w każdej
+                chwili w zakładce Cloud &amp; Alerts — kopia danych o zdrowiu w chmurze zostanie wtedy automatycznie
+                usunięta, a dla wpisów na urządzeniu wybierzesz, czy je usunąć, czy zostawić do wglądu. Wycofanie
+                zgody nie wpływa na zgodność z prawem przetwarzania przed jej wycofaniem.
               </p>
               <p>
-                Administrator: Wszystkokolwiek sp. z o.o., kontakt:{' '}
+                <strong className="text-slate-100">Administrator:</strong> Wszystkokolwiek sp. z o.o.,
+                ul. Modlińska 129A/35, 03-186 Warszawa, kontakt:{' '}
                 <a className="text-cyan-400 underline" href="mailto:biuro@wszystkokolwiek.pl">biuro@wszystkokolwiek.pl</a>.
                 Szczegóły w{' '}
                 <a className="text-cyan-400 underline" href="/prywatnosc.html" target="_blank" rel="noopener">
-                  polityce prywatności
+                  Polityce Prywatności
                 </a>.
               </p>
             </div>
 
             <p className="text-sm text-slate-100 font-medium border-l-2 border-cyan-500 pl-3">
-              Wyrażam zgodę na przetwarzanie moich danych dotyczących zdrowia, które wpisuję w aplikacji,
-              przez Wszystkokolwiek sp. z o.o. w celu ich zapisywania i pokazywania mi
-              (art. 9 ust. 2 lit. a RODO).
+              Wyrażam wyraźną zgodę na przetwarzanie moich danych dotyczących zdrowia wpisywanych w aplikacji
+              przez Wszystkokolwiek sp. z o.o. w celu ich zapisywania i wyświetlania mi w aplikacji, w tym
+              synchronizacji w chmurze po zalogowaniu kontem Google (art. 9 ust. 2 lit. a RODO).
             </p>
 
             <div className="grid grid-cols-2 gap-3">
@@ -234,6 +241,7 @@ export function UstawieniaZgody() {
           <p className="text-xs text-slate-300 leading-relaxed">
             <span className="text-amber-400 font-bold">Brak zgody.</span> Wpisy o zdrowiu nie są zapisywane
             ani wysyłane do chmury.
+            {chmuraDoUsuniecia() && !auth.currentUser && ' Kopię wpisów w chmurze usuniemy przy najbliższym zalogowaniu kontem Google.'}
           </p>
         )}
 

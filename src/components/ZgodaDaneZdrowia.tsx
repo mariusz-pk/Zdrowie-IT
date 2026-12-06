@@ -156,7 +156,7 @@ export function EkranZgody({ wymuszony, onZamknij }: { wymuszony: boolean; onZam
               </p>
               <p>
                 <strong className="text-slate-100">Zgoda jest dobrowolna.</strong> Bez niej aplikacja działa dalej:
-                treści, poradniki i przypomnienia są dostępne, ale wpisy o zdrowiu nie będą zapisywane.
+                treści i poradniki są dostępne, ale wpisy o zdrowiu nie będą zapisywane.
                 Zgodę wycofasz w każdej chwili w zakładce Cloud &amp; Alerts — wtedy usuniesz wpisy albo zostawisz
                 je do wglądu. Wycofanie nie zmienia tego, co było zgodne z prawem przed wycofaniem.
               </p>

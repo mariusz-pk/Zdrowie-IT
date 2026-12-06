@@ -10,7 +10,7 @@ import { Integrations } from './components/Integrations';
 import { ActivationGate } from './components/ActivationGate';
 import { EkranZgody } from './components/ZgodaDaneZdrowia';
 import { useZgoda } from './hooks/useZgoda';
-import { nasluchujOtwarciaEkranu } from './lib/zgoda';
+import { maZgode, nasluchujOtwarciaEkranu } from './lib/zgoda';
 import { CHECK_KEYS, countChecks } from './hooks/useCloudSync';
 import { useAccess } from './hooks/useAccess';
 
@@ -50,6 +50,8 @@ export default function App() {
     const checkNotifications = () => {
       const isEnabled = localStorage.getItem('v2_notif_enabled') === 'true';
       if (!isEnabled) return;
+      // Bez zgody na dane o zdrowiu listy CRON nie da się odhaczyć — nie przypominamy o niej.
+      if (!maZgode()) return;
 
       const notifTime = localStorage.getItem('v2_notif_time'); // "18:00"
       if (!notifTime) return;

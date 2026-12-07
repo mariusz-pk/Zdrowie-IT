@@ -54,6 +54,7 @@
 </style>
 </head>
 <body>
+<!-- SZKIC: zmiany wg dopisku o danych o zdrowiu v0.2 — do weryfikacji przez prawnika przed scaleniem. -->
 <div class="wrap">
 
   <div class="logo">
@@ -75,6 +76,16 @@
     (tętno, saturacja, objawy), lista zakupów, historia nawodnienia i ustawienia zapisane są
     wyłącznie w pamięci Twojej przeglądarki. Usuwasz je samodzielnie, natychmiast i bez naszego udziału.
   </div>
+
+  <h2>Najszybciej: w aplikacji</h2>
+  <p>
+    W zakładce <em>CLOUD &amp; ALERTS</em>, sekcja „Dane o zdrowiu”, wybierz <em>Wycofaj zgodę</em>.
+    Kopia danych o zdrowiu w chmurze zostanie <strong>automatycznie usunięta</strong> (jeśli nie jesteś
+    teraz zalogowany — przy najbliższym zalogowaniu albo niezwłocznie po Twojej wiadomości na
+    <a href="mailto:biuro@wszystkokolwiek.pl">biuro@wszystkokolwiek.pl</a>), a wpisy na urządzeniu usuniesz przyciskiem
+    <em>Usuń je z tego urządzenia</em>. Jeśli zgody już nie masz, a wpisy zostały do wglądu, użyj
+    <em>Usuń zapisane wcześniej wpisy</em>. Konto Google w aplikacji usuwamy na Twoje zgłoszenie (część 2).
+  </p>
 
   <h2>1. Dane na Twoim urządzeniu — usuwasz sam</h2>
   <p>
@@ -108,27 +119,32 @@
   </p>
 
   <div class="card tip">
-    <strong>Chcesz tylko zatrzymać wysyłanie danych do chmury?</strong> Nie musisz nic usuwać —
-    wystarczy, że wylogujesz się w zakładce <em>CLOUD &amp; ALERTS</em>. Aplikacja natychmiast
-    przestanie cokolwiek wysyłać i będzie działać wyłącznie lokalnie, z zachowaniem Twojej historii
-    na urządzeniu.
+    <strong>Chcesz tylko zatrzymać wysyłanie danych do chmury?</strong> Wyloguj się w zakładce
+    <em>CLOUD &amp; ALERTS</em> — aplikacja przestanie cokolwiek wysyłać i będzie działać lokalnie, z zachowaniem
+    historii na urządzeniu. Wylogowanie <strong>nie usuwa</strong> kopii w chmurze i nie jest wycofaniem
+    zgody: kopię usuniesz, wycofując zgodę w aplikacji (wyżej) albo pisząc do nas.
   </div>
 
   <h2>Co dokładnie zostaje usunięte</h2>
   <table>
     <tr><th>Dane</th><th>Gdzie były</th><th>Co się z nimi dzieje</th></tr>
-    <tr><td>Historia dziennej rutyny (nawyki, sen, energia, kroki)</td>
+    <tr><td>Historia dziennej rutyny (nawyki, sen, energia, kroki, poziom nawodnienia)</td>
         <td>Chmura</td><td>Usuwane trwale</td></tr>
     <tr><td>Konto (adres e-mail, identyfikator Google)</td>
         <td>Chmura</td><td>Usuwane trwale</td></tr>
     <tr><td>Pomiary zdrowotne (tętno, saturacja, objawy)</td>
         <td>Twoje urządzenie</td><td>Usuwasz samodzielnie, natychmiast</td></tr>
-    <tr><td>Lista zakupów, nawodnienie, ustawienia, aktywacja</td>
+    <tr><td>Lista zakupów, historia nawodnienia, ustawienia, aktywacja</td>
         <td>Twoje urządzenie</td><td>Usuwasz samodzielnie, natychmiast</td></tr>
+    <tr><td>Zapis decyzji o zgodzie (zgoda, odmowa, wycofanie, data, wersja treści — bez danych o zdrowiu)</td>
+        <td>Twoje urządzenie i chmura</td><td>Na urządzeniu znika z danymi aplikacji; w chmurze przechowywany
+        do 3 lat od wycofania zgody lub usunięcia konta, potem usuwany</td></tr>
   </table>
   <p>
     <strong>Nie zachowujemy żadnych kopii archiwalnych.</strong> Po usunięciu konta nie jesteśmy
-    w stanie odtworzyć Twoich danych — nawet na Twoją prośbę.
+    w stanie odtworzyć Twoich danych — nawet na Twoją prośbę. Wyjątkiem jest zapis decyzji o zgodzie
+    (bez danych o zdrowiu), który przechowujemy, żeby móc wykazać zgodność przetwarzania z prawem
+    (art. 7 ust. 1 i art. 6 ust. 1 lit. f RODO).
   </p>
   <p>
     Jedyne, co pozostaje przez krótki, standardowy okres, to techniczne logi serwera hostingu

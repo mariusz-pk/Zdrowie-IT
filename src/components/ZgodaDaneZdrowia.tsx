@@ -241,7 +241,7 @@ export function UstawieniaZgody() {
           <p className="text-xs text-slate-300 leading-relaxed">
             <span className="text-amber-400 font-bold">Brak zgody.</span> Wpisy o zdrowiu nie są zapisywane
             ani wysyłane do chmury.
-            {chmuraDoUsuniecia() && !auth.currentUser && ' Kopię wpisów w chmurze usuniemy przy najbliższym zalogowaniu kontem Google.'}
+            {chmuraDoUsuniecia() && !auth.currentUser && ' Kopię wpisów w chmurze usuniemy przy najbliższym zalogowaniu kontem Google albo od razu, gdy napiszesz na biuro@wszystkokolwiek.pl.'}
           </p>
         )}
 

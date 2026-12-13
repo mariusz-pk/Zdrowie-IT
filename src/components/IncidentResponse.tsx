@@ -20,7 +20,7 @@ const SYMPTOMS_LIST = [
 ];
 
 const RECOMMENDATIONS: Record<string, string> = {
-  'Mgła mózgowa': 'Wykonaj szot z zakwasu z buraka lub weź 30-sekundowy zimny prysznic.',
+  'Mgła mózgowa': 'Wykonaj szot z zakwasu z buraka albo zakończ prysznic 30 sekundami chłodnej wody. Przy chorobach serca lub nadciśnieniu najpierw zapytaj lekarza.',
   'Ból karku / pleców': 'Uruchom procedurę otwierania klatki piersiowej i zresetuj zginacze bioder przy biurku.',
   'Zjazd energetyczny': 'Zablokuj kofeinę. Wyjdź na 15-minutowy spacer NEAT w świetle dziennym.',
   'Przepracowanie / Stres': 'Wstrzymaj procesy analityczne i wykonaj 4 cykle oddechu kwadratowego Box Breathing.'

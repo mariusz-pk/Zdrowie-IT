@@ -57,6 +57,11 @@ export const getAccessToken = async (): Promise<string | null> => {
 };
 
 export const logout = async () => {
-  await auth.signOut();
-  cachedAccessToken = null;
+  try {
+    await auth.signOut();
+    cachedAccessToken = null;
+  } catch (error) {
+    console.error('Logout error:', error);
+    alert('Nie udało się wylogować. Zamknij pozostałe karty z aplikacją i spróbuj ponownie.');
+  }
 };

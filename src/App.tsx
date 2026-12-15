@@ -8,6 +8,10 @@ import { IncidentResponse } from './components/IncidentResponse';
 import { Analytics } from './components/Analytics';
 import { Integrations } from './components/Integrations';
 import { ActivationGate } from './components/ActivationGate';
+import { EkranZgody } from './components/ZgodaDaneZdrowia';
+import { useZgoda } from './hooks/useZgoda';
+import { maZgode, nasluchujOtwarciaEkranu } from './lib/zgoda';
+import { uruchomSynchronizacjeZgody } from './lib/zgodaChmura';
 import { CHECK_KEYS, countChecks } from './hooks/useCloudSync';
 import { useAccess } from './hooks/useAccess';
 
@@ -19,6 +23,13 @@ export default function App() {
   const [monitPendingCount, setMonitPendingCount] = useState<number>(0);
   const [showSplash, setShowSplash] = useState(true);
   const { wymagaAktywacji, odswiez } = useAccess();
+  const { wymagaDecyzji: wymagaZgody } = useZgoda();
+  const [ekranZgodyOtwarty, setEkranZgodyOtwarty] = useState(false);
+
+  useEffect(() => nasluchujOtwarciaEkranu(() => setEkranZgodyOtwarty(true)), []);
+  // Decyzja o zgodzie trafia na konto w Firestore, a po odmowie / wycofaniu kopia danych
+  // o zdrowiu w chmurze jest kasowana — przy starcie, logowaniu i każdej zmianie decyzji.
+  useEffect(() => uruchomSynchronizacjeZgody(), []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -43,6 +54,8 @@ export default function App() {
     const checkNotifications = () => {
       const isEnabled = localStorage.getItem('v2_notif_enabled') === 'true';
       if (!isEnabled) return;
+      // Bez zgody na dane o zdrowiu listy CRON nie da się odhaczyć — nie przypominamy o niej.
+      if (!maZgode()) return;
 
       const notifTime = localStorage.getItem('v2_notif_time'); // "18:00"
       if (!notifTime) return;
@@ -163,6 +176,12 @@ export default function App() {
 
   if (wymagaAktywacji) {
     return <ActivationGate onActivated={odswiez} />;
+  }
+
+  // Zgoda na dane o zdrowiu (art. 9 RODO): przed pierwszym wpisem, także dla obecnych
+  // użytkowników po aktualizacji i dla wszystkich po zmianie wersji treści zgody.
+  if (wymagaZgody || ekranZgodyOtwarty) {
+    return <EkranZgody wymuszony={wymagaZgody} onZamknij={() => setEkranZgodyOtwarty(false)} />;
   }
 
   return (

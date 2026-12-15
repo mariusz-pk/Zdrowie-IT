@@ -43,6 +43,7 @@
 </style>
 </head>
 <body>
+<!-- SZKIC: dopisek o danych o zdrowiu (art. 9 RODO) wg Dopisek-polityka-prywatnosci-dane-o-zdrowiu-SZKIC.md v0.2 — do weryfikacji przez prawnika przed scaleniem. -->
 <div class="wrap">
 
   <div class="logo">
@@ -51,7 +52,7 @@
   </div>
 
   <h1>Polityka prywatności</h1>
-  <p class="meta">Aplikacja „IT Health v2.0 by WszystkokolwiekWFormie” · obowiązuje od 19 lipca 2026</p>
+  <p class="meta">Aplikacja „IT Health v2.0 by WszystkokolwiekWFormie” · obowiązuje od [DATA WDROŻENIA — uzupełnić przy scaleniu]</p>
 
   <h2>1. Kto jest administratorem Twoich danych</h2>
   <p>
@@ -71,8 +72,10 @@
   <h2>2. Najważniejsze w skrócie</h2>
   <ul>
     <li>Aplikacja działa w <strong>dwóch trybach</strong>: lokalnym (bez logowania) i chmurowym (po zalogowaniu kontem Google).</li>
-    <li>W <strong>trybie lokalnym nie zbieramy żadnych danych</strong> — wszystko zostaje w pamięci Twojego urządzenia.</li>
-    <li><strong>Twoje pomiary zdrowotne — tętno spoczynkowe, saturacja i zgłaszane objawy — nigdy nie opuszczają telefonu</strong>, nawet po zalogowaniu. Nie trafiają na nasze serwery ani do chmury.</li>
+    <li>Część wpisów to <strong>dane dotyczące zdrowia</strong>. Zapisujemy je <strong>wyłącznie za Twoją wyraźną zgodą</strong>, o którą prosimy na osobnym ekranie w aplikacji. Bez zgody aplikacja działa, ale wpisy o zdrowiu nie są zapisywane.</li>
+    <li>W <strong>trybie lokalnym wpisy pozostają wyłącznie na Twoim urządzeniu i nie mamy do nich dostępu</strong>; ich zapisywanie uruchamia się dopiero po wyrażeniu zgody w aplikacji.</li>
+    <li><strong>Twoje pomiary zdrowotne z modułu INCIDENT — tętno spoczynkowe, saturacja i zgłaszane objawy — nigdy nie opuszczają telefonu</strong>, nawet po zalogowaniu. Nie trafiają na nasze serwery ani do chmury.</li>
+    <li>Jeśli kod dostępu otrzymałeś od pracodawcy, <strong>pracodawca nie ma dostępu do Twoich wpisów</strong>.</li>
     <li><strong>Nie sprzedajemy</strong> i nie udostępniamy Twoich danych podmiotom trzecim w celach marketingowych.</li>
     <li>Aplikacja <strong>nie zawiera reklam</strong>, narzędzi analitycznych ani mechanizmów śledzących. Nie profilujemy Cię i nie podejmujemy wobec Ciebie zautomatyzowanych decyzji.</li>
     <li>Aplikacja <strong>nie korzysta z żadnych usług sztucznej inteligencji</strong> — Twoje dane nie są nigdzie wysyłane w celu analizy.</li>
@@ -80,10 +83,10 @@
 
   <div class="card good">
     <strong>Najwrażliwsze dane zostają u Ciebie.</strong> Moduł INCIDENT — czyli tętno spoczynkowe (RHR),
-    saturacja (SpO2) oraz lista zgłaszanych objawów — zapisywany jest wyłącznie w pamięci przeglądarki
-    na Twoim urządzeniu. Te informacje <strong>nie są nigdy przesyłane</strong> do chmury, nie mamy
-    do nich dostępu i nie jesteśmy w stanie ich odczytać. Znikają, gdy wyczyścisz dane aplikacji
-    lub odinstalujesz ją z telefonu.
+    saturacja (SpO2) oraz lista zgłaszanych objawów — po wyrażeniu zgody zapisywany jest wyłącznie
+    w pamięci przeglądarki na Twoim urządzeniu. Te informacje <strong>nie są nigdy przesyłane</strong>
+    do chmury, nie mamy do nich dostępu i nie jesteśmy w stanie ich odczytać. Znikają, gdy usuniesz je
+    w aplikacji, wyczyścisz dane aplikacji lub odinstalujesz ją z telefonu.
   </div>
 
   <h2>3. Jakie dane przetwarzamy</h2>
@@ -96,19 +99,28 @@
     </tr>
     <tr>
       <td>Dzienna rutyna (moduł CRON)</td>
-      <td>Odznaczone nawyki, deklarowany poziom energii i jakości snu w skali 1–10,
-          dzienny limit i liczba kroków, poziom nawodnienia — wraz z datą</td>
-      <td>Chmura — tylko po zalogowaniu</td>
+      <td>Odznaczone nawyki, deklarowany poziom energii i jakości snu w skali 1–10, dzienny limit i liczba kroków, poziom nawodnienia — wraz z datą</td>
+      <td>Twoje urządzenie — po wyrażeniu zgody; kopia w chmurze — po wyrażeniu zgody <strong>i</strong> zalogowaniu</td>
     </tr>
     <tr>
       <td>Pomiary zdrowotne (moduł INCIDENT)</td>
       <td>Tętno spoczynkowe, saturacja, zgłaszane objawy i historia wpisów</td>
-      <td><strong>Wyłącznie Twoje urządzenie</strong></td>
+      <td><strong>Wyłącznie Twoje urządzenie</strong>, po wyrażeniu zgody</td>
+    </tr>
+    <tr>
+      <td>Historia nawodnienia (moduł ELIXIRS)</td>
+      <td>Ostatnie wpisy nawodnienia</td>
+      <td><strong>Wyłącznie Twoje urządzenie</strong>, po wyrażeniu zgody</td>
     </tr>
     <tr>
       <td>Lista zakupów i ustawienia (moduły DEPS, ELIXIRS)</td>
-      <td>Odznaczone produkty, cel nawodnienia, historia nawodnienia, ustawienia powiadomień</td>
+      <td>Odznaczone produkty, cel nawodnienia, ustawienia powiadomień</td>
       <td><strong>Wyłącznie Twoje urządzenie</strong></td>
+    </tr>
+    <tr>
+      <td>Zapis decyzji o zgodzie</td>
+      <td>Zgoda, odmowa lub wycofanie, data i godzina, wersja treści zgody — bez żadnych danych o zdrowiu</td>
+      <td>Twoje urządzenie; po zalogowaniu także chmura</td>
     </tr>
     <tr>
       <td>Kod dostępu</td>
@@ -137,24 +149,57 @@
         <td>Art. 6 ust. 1 lit. b — wykonanie umowy</td></tr>
     <tr><td>Uwierzytelnienie i zabezpieczenie dostępu do Twojego konta</td>
         <td>Art. 6 ust. 1 lit. b — wykonanie umowy</td></tr>
-    <tr><td>Synchronizacja dziennej rutyny między urządzeniami, w tym informacji
-            o jakości snu i poziomie energii</td>
+    <tr><td>Zapisywanie i wyświetlanie Twoich wpisów o zdrowiu, a po zalogowaniu — ich synchronizacja
+            w chmurze</td>
         <td>Art. 9 ust. 2 lit. a — <strong>Twoja wyraźna zgoda</strong> na przetwarzanie
             danych dotyczących zdrowia</td></tr>
+    <tr><td>Zapis decyzji o zgodzie — żeby móc wykazać jej udzielenie lub wycofanie (art. 7 ust. 1 RODO)
+            i bronić się przed roszczeniami</td>
+        <td>Art. 6 ust. 1 lit. f — uzasadniony interes</td></tr>
     <tr><td>Zapewnienie bezpieczeństwa i stabilności aplikacji (logi techniczne)</td>
         <td>Art. 6 ust. 1 lit. f — uzasadniony interes</td></tr>
   </table>
 
   <div class="card">
-    <strong>Jak wyrażasz i cofasz zgodę.</strong> Dane o jakości snu i poziomie energii, powiązane
-    z Twoim kontem, stanowią w rozumieniu RODO <strong>dane dotyczące zdrowia</strong> — czyli
-    szczególną kategorię danych, chronioną surowiej niż dane zwykłe. Przetwarzamy je wyłącznie
-    wtedy, gdy świadomie zalogujesz się kontem Google w zakładce <em>CLOUD &amp; ALERTS</em>.
-    Zalogowanie jest równoznaczne z wyrażeniem zgody, a <strong>wylogowanie — z jej cofnięciem</strong>:
-    od tego momentu aplikacja przestaje wysyłać cokolwiek do chmury i działa wyłącznie lokalnie.
-    Cofnięcie zgody nie wpływa na zgodność z prawem przetwarzania sprzed cofnięcia.
-    Bez logowania aplikacja jest w pełni funkcjonalna.
+    <strong>Dane dotyczące zdrowia i Twoja zgoda.</strong> Część informacji, które wpisujesz w aplikacji,
+    to <strong>dane dotyczące zdrowia</strong> w rozumieniu art. 9 ust. 1 RODO, czyli szczególna kategoria
+    danych osobowych: nawyki z listy dziennej (CRON), deklarowany poziom energii i jakość snu
+    (skala 1–10), liczba kroków, nawodnienie oraz tętno spoczynkowe, saturacja (SpO2) i zgłaszane objawy
+    z modułu INCIDENT. Przetwarzamy je wyłącznie na podstawie Twojej <strong>wyraźnej zgody</strong>
+    (art. 9 ust. 2 lit. a RODO). Prosimy o nią na osobnym ekranie, zanim cokolwiek zapiszesz. Zgoda jest
+    niezależna od regulaminu, aktywacji kodu i logowania kontem Google.
   </div>
+  <p>
+    <strong>Zgoda jest dobrowolna.</strong> Bez niej aplikacja działa dalej: treści, poradniki i przepisy
+    są dostępne, ale wpisy o zdrowiu nie są zapisywane ani wysyłane do chmury, a przypomnienia o liście
+    dziennej są wstrzymane. Samo zalogowanie kontem Google nie uruchamia synchronizacji tych danych.
+  </p>
+  <p>
+    <strong>Kto ma dostęp.</strong> Tylko Ty. Jeśli kod dostępu otrzymałeś od pracodawcy (licencja
+    zespołowa), <strong>pracodawca nie ma dostępu do Twoich wpisów</strong>, ani pojedynczych, ani
+    zbiorczych, ani zanonimizowanych. Aplikacja nie wysyła pracodawcy żadnych raportów. Na prośbę
+    pracodawcy podajemy mu wyłącznie łączną liczbę wykorzystanych kodów z jego puli, którą bierzemy
+    z platformy sklepowej (przy mniej niż 3 — tylko informację „mniej niż 3”).
+  </p>
+  <p>
+    <strong>Wycofanie zgody.</strong> W każdej chwili, w zakładce <em>CLOUD &amp; ALERTS</em>, sekcja
+    „Dane o zdrowiu”. Wycofanie zgody <strong>automatycznie usuwa kopię danych o zdrowiu z chmury</strong>
+    (jeśli korzystasz z logowania Google; jeśli w tej chwili nie jesteś zalogowany — przy najbliższym
+    zalogowaniu albo niezwłocznie po Twojej wiadomości na <a href="mailto:biuro@wszystkokolwiek.pl">biuro@wszystkokolwiek.pl</a>). Dla wpisów na urządzeniu wybierasz: <strong>usuń moje wpisy</strong> — kasujemy je także
+    z pamięci urządzenia, albo <strong>zostaw je na tym urządzeniu</strong> — zostają wyłącznie na
+    urządzeniu do wglądu (nie mamy do nich dostępu), ale nowych nie zapisujemy ani nie wysyłamy do chmury.
+    Usuniesz je później w tym samym miejscu. Tak samo działa odmowa zgody.
+  </p>
+  <p>
+    Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania, którego dokonano przed wycofaniem
+    (art. 7 ust. 3 RODO). Wylogowanie zatrzymuje synchronizację, ale samo w sobie nie jest wycofaniem zgody.
+  </p>
+  <p>
+    <strong>Zapis decyzji o zgodzie.</strong> Żeby móc wykazać udzielenie lub wycofanie zgody
+    (art. 7 ust. 1 RODO), zapisujemy Twoją decyzję (zgoda, odmowa lub wycofanie, data, godzina, wersja
+    treści zgody) na urządzeniu, a jeśli jesteś zalogowany — także na Twoim koncie w Google Firebase.
+    Zapis nie zawiera żadnych danych o zdrowiu. Gdy treść zgody się zmieni, aplikacja zapyta ponownie.
+  </p>
 
   <h2>5. Gdzie trzymane są dane</h2>
   <p>Korzystamy wyłącznie z usług, które są nam potrzebne do działania aplikacji:</p>
@@ -162,23 +207,43 @@
     <tr><th>Podmiot</th><th>Rola</th><th>Co otrzymuje</th></tr>
     <tr><td>Google (Firebase Authentication, Cloud Firestore)</td>
         <td>Podmiot przetwarzający — logowanie i baza danych</td>
-        <td>Dane konta oraz dzienna rutyna z modułu CRON</td></tr>
+        <td>Dane konta, dzienna rutyna z modułu CRON (po wyrażeniu zgody) i zapis decyzji o zgodzie</td></tr>
     <tr><td>Vercel Inc.</td><td>Hosting aplikacji</td><td>Techniczne logi połączeń</td></tr>
   </table>
   <p>
-    Obaj dostawcy mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym. Odbywa się to
-    na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską.
+    <strong>Przekazanie poza Europejski Obszar Gospodarczy.</strong> Kopia listy dziennej w chmurze
+    (tylko po zalogowaniu) jest przechowywana w usłudze Google Firebase, a aplikacja jest hostowana przez
+    Vercel Inc. Obaj dostawcy mogą przetwarzać dane w USA. Podstawą przekazania jest decyzja Komisji
+    Europejskiej stwierdzająca odpowiedni stopień ochrony w ramach ram ochrony danych UE–USA
+    (EU-U.S. Data Privacy Framework, art. 45 RODO) — Google LLC i Vercel Inc. są certyfikowani —
+    a w zakresie nieobjętym tą decyzją standardowe klauzule umowne zatwierdzone przez Komisję
+    Europejską (art. 46 ust. 2 lit. c RODO). Pomiary z modułu INCIDENT nie opuszczają urządzenia.
   </p>
+  <div class="card">
+    <strong>Pozostałe elementy pakietu „Zdrowie dla zespołów” (Google NotebookLM, Notion).</strong>
+    Pakiet zawiera też materiały działające w narzędziach innych firm. <strong>Konsola AI</strong>
+    w Google NotebookLM (Google LLC, USA) to czat z treścią e-booka: korzystasz z niej na własnym,
+    bezpłatnym koncie Google, a to, co wpisujesz w czacie, przetwarza Google jako odrębny administrator,
+    na zasadach swojej polityki prywatności. Nie wpisuj tam danych o zdrowiu, jeśli nie chcesz ich
+    udostępniać Google. <strong>Szablon Notion</strong> (Notion Labs, Inc., USA) kopiujesz do własnego
+    obszaru roboczego; dane, które w nim zapiszesz, przetwarza Notion jako odrębny administrator, na
+    zasadach swojej polityki prywatności. Wszystkokolwiek sp. z o.o. nie ma dostępu do Twojej kopii.
+    Aplikacja IT Health nie przesyła danych do Google NotebookLM ani do Notion.
+  </div>
 
   <h2>6. Jak długo przechowujemy dane</h2>
-  <p>
-    Dane konta i zsynchronizowaną rutynę przechowujemy tak długo, jak długo istnieje Twoje konto.
-    Po zgłoszeniu żądania usunięcia <strong>kasujemy je bezzwłocznie i nieodwracalnie</strong> —
-    nie tworzymy kopii archiwalnych. Dane zapisane wyłącznie na Twoim urządzeniu pozostają pod
-    Twoją kontrolą i usuwasz je samodzielnie, czyszcząc dane aplikacji w przeglądarce lub
-    odinstalowując aplikację. Techniczne logi hostingu podlegają krótkim, standardowym okresom
-    retencji dostawcy.
-  </p>
+  <ul>
+    <li><strong>Na urządzeniu:</strong> do czasu, aż usuniesz wpisy w aplikacji, wycofasz zgodę z opcją
+        „usuń”, wyczyścisz dane aplikacji albo ją odinstalujesz. Te dane są pod Twoją kontrolą.</li>
+    <li><strong>W chmurze (dane o zdrowiu):</strong> do wycofania zgody, usunięcia konta albo żądania
+        usunięcia (realizujemy bezzwłocznie, najpóźniej w 30 dni). Nie tworzymy kopii archiwalnych.</li>
+    <li><strong>Dane konta:</strong> tak długo, jak istnieje Twoje konto. Po żądaniu usunięcia kasujemy je
+        bezzwłocznie i nieodwracalnie.</li>
+    <li><strong>Zapis decyzji o zgodzie:</strong> do 3 lat od wycofania zgody lub usunięcia konta (albo do
+        upływu przedawnienia roszczeń), wyłącznie po to, by wykazać zgodność przetwarzania z prawem
+        i bronić się przed roszczeniami (art. 6 ust. 1 lit. f RODO).</li>
+    <li><strong>Techniczne logi hostingu:</strong> krótkie, standardowe okresy retencji dostawcy.</li>
+  </ul>
 
   <h2>7. Twoje prawa</h2>
   <p>Zgodnie z RODO przysługuje Ci prawo do:</p>
@@ -193,9 +258,10 @@
         (ul. Stawki 2, 00-193 Warszawa).</li>
   </ul>
   <div class="card">
-    <strong>Najszybsza droga.</strong> Zgodę cofniesz samodzielnie, wylogowując się w zakładce
-    <em>CLOUD &amp; ALERTS</em> — od tej chwili nic nie trafia do chmury. Aby trwale usunąć konto
-    i zsynchronizowane dane, napisz na
+    <strong>Najszybsza droga.</strong> Zgodę wycofasz samodzielnie w zakładce
+    <em>CLOUD &amp; ALERTS</em>, sekcja „Dane o zdrowiu” — kopia danych o zdrowiu w chmurze zostanie
+    automatycznie usunięta, a wpisy na urządzeniu usuniesz jednym przyciskiem. Wylogowanie zatrzymuje
+    synchronizację, ale nie jest wycofaniem zgody. Aby trwale usunąć konto, napisz na
     <a href="mailto:biuro@wszystkokolwiek.pl">biuro@wszystkokolwiek.pl</a>.
     Szczegóły i pozostałe kroki: <a href="/usuniecie-konta.html">strona usuwania konta</a>.
   </div>
@@ -212,13 +278,14 @@
   <div class="card warn">
     IT Health v2.0 służy wyłącznie do samodzielnego notowania nawyków i samopoczucia.
     <strong>Nie jest wyrobem medycznym</strong>, nie stawia diagnoz i nie zastępuje konsultacji
-    z lekarzem. Komunikaty pojawiające się przy wpisanych wartościach tętna czy saturacji mają
-    charakter wyłącznie informacyjny i nie stanowią porady medycznej. W razie niepokojących
-    objawów skontaktuj się z lekarzem.
+    z lekarzem. Aplikacja <strong>nie ocenia</strong> wpisanych wartości tętna, saturacji ani
+    objawów — po zapisie pokazuje tylko potwierdzenie wpisu. Porady w aplikacji mają charakter
+    wyłącznie informacyjny i nie stanowią porady medycznej. W razie niepokojących objawów
+    skontaktuj się z lekarzem.
   </div>
 
   <h2>10. Dzieci</h2>
-  <p>Aplikacja nie jest skierowana do osób poniżej 13. roku życia i nie zbieramy świadomie ich danych.</p>
+  <p>Aplikacja nie jest skierowana do osób poniżej 16. roku życia i nie zbieramy świadomie ich danych.</p>
 
   <h2>11. Zmiany polityki</h2>
   <p>

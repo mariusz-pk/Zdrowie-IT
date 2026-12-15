@@ -45,10 +45,34 @@ service cloud.firestore {
 
       // Zapis dodatkowo waliduje kształt dokumentu — bez tego warunku funkcja
       // isValidCronDay pozostawała martwa i do bazy trafiały dowolne pola.
-      allow write: if isSignedIn()
+      allow create, update: if isSignedIn()
         && request.auth.uid == userId
         && isValidId(date)
         && isValidCronDay(incoming());
+
+      // Usunięcie własnych wpisów — wycofanie zgody na dane o zdrowiu (art. 9 RODO)
+      // z opcją „usuń moje wpisy”. Przy delete request.resource jest null, więc
+      // warunek z isValidCronDay musiał zostać tylko przy create/update.
+      allow delete: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(date);
+    }
+
+    // Zapis decyzji o zgodzie na dane o zdrowiu (art. 7 ust. 1 RODO — rozliczalność).
+    // Tylko właściciel i tylko create: decyzji nie da się z klienta odczytać, zmienić ani usunąć.
+    // Dokument nie zawiera żadnych danych o zdrowiu.
+    match /users/{userId}/consents/{consentId} {
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && isValidId(consentId)
+        && incoming().keys().hasOnly(['status', 'version', 'decidedAt', 'timestamp'])
+        && incoming().keys().hasAll(['status', 'version', 'timestamp'])
+        && incoming().status in ['zgoda', 'odmowa', 'wycofanie']
+        && incoming().version is string
+        && incoming().version.size() <= 20
+        && incoming().get('decidedAt', '') is string
+        && incoming().get('decidedAt', '').size() <= 40
+        && incoming().timestamp == request.time;
     }
   }
 }

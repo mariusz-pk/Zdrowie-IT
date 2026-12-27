@@ -2,6 +2,8 @@ import { useState, useEffect, ChangeEvent } from 'react';
 import { Share2, Cloud, CheckCircle2, Bell, BellOff } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { googleSignIn, initAuth, logout } from '../lib/auth';
+import { UstawieniaZgody } from './ZgodaDaneZdrowia';
+import { useZgoda } from '../hooks/useZgoda';
 
 export function Integrations() {
   const [needsAuth, setNeedsAuth] = useState(true);
@@ -15,6 +17,7 @@ export function Integrations() {
   const [permissionState, setPermissionState] = useState<NotificationPermission>('default');
   const [notifError, setNotifError] = useState('');
   const [isSaved, setIsSaved] = useState(false);
+  const { maZgode: zgodaUdzielona } = useZgoda();
 
   useEffect(() => {
     // Load notification settings
@@ -181,6 +184,8 @@ export function Integrations() {
            </div>
         </div>
 
+        <UstawieniaZgody />
+
         <div>
         <h3 className="text-xs font-bold font-mono tracking-widest text-slate-400 uppercase mb-3 border-b border-slate-800 pb-2">Synchronizacja z chmurą</h3>
         {!needsAuth && user ? (
@@ -205,6 +210,7 @@ export function Integrations() {
               </button>
             </div>
 
+            {zgodaUdzielona ? (
             <div className="p-4 bg-emerald-900/20 border border-emerald-800/50 rounded-lg">
                <div className="flex gap-3">
                  <Cloud className="w-5 h-5 text-emerald-500 mt-0.5 shrink-0" />
@@ -216,6 +222,14 @@ export function Integrations() {
                  </div>
                </div>
             </div>
+            ) : (
+            <div className="p-4 bg-amber-950/20 border border-amber-800/50 rounded-lg">
+              <p className="text-xs text-amber-100 leading-relaxed">
+                Jesteś zalogowany, ale bez zgody na dane o zdrowiu nie synchronizujemy listy CRON z chmurą.
+                Samo logowanie nie jest zgodą — wyrazisz ją w sekcji „Dane o zdrowiu” powyżej.
+              </p>
+            </div>
+            )}
 
             {message && (
               <div className="mt-4 p-3 bg-cyan-900/20 border border-cyan-800 rounded text-xs text-cyan-300 font-mono flex items-center gap-2">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { maZgode } from '../lib/zgoda';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, Timer as TimerIcon, Play, Square, Sunrise, Sun, Sunset, Clock, Droplets, Leaf, Coffee, TestTube, Zap, Brain, Moon, Battery, Hexagon, GlassWater, Save, Check } from 'lucide-react';
 import { RUNTIME_ELIXIRS, ElixirRecipe } from '../data';
@@ -174,6 +175,8 @@ export function HydrationLogger({ hydration, onHydrationChange, isReadOnly }: Hy
   const [showSavedMsg, setShowSavedMsg] = useState(false);
 
   const addHydration = () => {
+    // Historia nawodnienia to wpis o zdrowiu — bez zgody (art. 9 RODO) nic nie zapisujemy.
+    if (isReadOnly || !maZgode()) return;
     setIsAdding(true);
     
     // Add to history
